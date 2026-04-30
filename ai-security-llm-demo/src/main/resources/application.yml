@@ -1,0 +1,11 @@
+server:
+  port: 8080
+
+# DeepSeek API 配置
+llm:
+  api-key: ${LLM_API_KEY:your-api-key-here}
+  base-url: https://api.siliconflow.cn/v1
+  model: Pro/moonshotai/Kimi-K2.6
+  max-tokens: 1024
+  temperature: 0.3
+
