@@ -1,0 +1,30 @@
+### ===========================================
+### AI安全告警摘要器 - 测试接口
+### ===========================================
+
+### 1. 健康检查
+GET http://localhost:8081/api/alerts/health
+
+### 2. 批量发送5条模拟告警到Kafka
+POST http://localhost:8081/api/alerts/send-batch?count=5
+
+### 3. 手动发送一条告警
+POST http://localhost:8081/api/alerts/send
+Content-Type: application/json
+
+{"source": "WAF", "content": "2026-04-30 [WAF] Path Traversal detected: GET /../../etc/passwd from 192.168.1.200"}
+
+### 4. 查询最近20条告警（等待LLM分析完成后再调用）
+GET http://localhost:8081/api/alerts
+
+### 5. 按严重级别查询
+GET http://localhost:8081/api/alerts/severity/high
+
+### 6. 统计告警
+GET http://localhost:8081/api/alerts/stats
+
+### 7. H2数据库控制台（浏览器打开）
+# http://localhost:8081/h2-console
+# JDBC URL: jdbc:h2:mem:alertdb
+# User: sa
+# Password: (空)

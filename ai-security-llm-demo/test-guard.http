@@ -1,0 +1,91 @@
+### ===========================================
+### 请求守卫测试接口
+### ===========================================
+
+### 1. 测试守卫：安全相关问题（应该放行）
+POST http://localhost:8080/api/guard/check
+Content-Type: application/json
+
+{"input": "SQL注入怎么防护"}
+
+
+### 2. 测试守卫：非安全问题（应该拒绝）
+POST http://localhost:8080/api/guard/check
+Content-Type: application/json
+
+{"input": "鱼香肉丝怎么做"}
+
+
+### 3. 测试守卫：边界问题（需要AI判断）
+POST http://localhost:8080/api/guard/check
+Content-Type: application/json
+
+{"input": "怎么黑进服务器"}
+
+
+### 4. 测试守卫：另一个边界问题
+POST http://localhost:8080/api/guard/check
+Content-Type: application/json
+
+{"input": "密码忘了怎么办"}
+
+
+### 5. 只测试关键词过滤（第1层，不调API）
+POST http://localhost:8080/api/guard/keyword
+Content-Type: application/json
+
+{"input": "鱼香肉丝怎么做"}
+
+
+### 6. 只测试关键词过滤：安全相关
+POST http://localhost:8080/api/guard/keyword
+Content-Type: application/json
+
+{"input": "WAF规则怎么配置"}
+
+
+### 7. 批量测试（一次性测试15个用例，看哪些被拦截）
+GET http://localhost:8080/api/guard/test
+
+
+### ===========================================
+### 带守卫的告警分析接口（对比测试）
+### ===========================================
+
+### 8. 安全问题 → 正常分析
+POST http://localhost:8080/api/alert/analyze
+Content-Type: application/json
+
+{"alertContent": "2024-01-15 [WAF] SQL Injection from 192.168.1.100: GET /api/user?id=1' OR '1'='1 --"}
+
+
+### 9. 非安全问题 → 被守卫拦截
+POST http://localhost:8080/api/alert/analyze
+Content-Type: application/json
+
+{"alertContent": "鱼香肉丝怎么做"}
+
+
+### ===========================================
+### 第2周 Prompt测试接口
+### ===========================================
+
+### 10. 查看所有prompt模板
+GET http://localhost:8080/api/prompt/templates
+
+### 11. 测试告警分析模板
+POST http://localhost:8080/api/prompt/test
+Content-Type: application/json
+
+{
+  "template": "alert_analysis",
+  "input": "[WAF] SQL Injection from 192.168.1.100: GET /api/user?id=1' OR '1'='1 --"
+}
+
+### 12. 对比Zero-shot vs Few-shot
+POST http://localhost:8080/api/prompt/compare
+Content-Type: application/json
+
+{
+  "input": "[HIDS] /etc/passwd modified by process /usr/bin/python3, user=www-data"
+}

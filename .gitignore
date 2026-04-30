@@ -8,6 +8,9 @@ target/
 # Claude local settings
 .claude/settings.local.json
 
+# Config
+application.yml
+
 # OS
 .DS_Store
 Thumbs.db
