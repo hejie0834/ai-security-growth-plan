@@ -23,8 +23,29 @@ GET http://localhost:8081/api/alerts/severity/high
 ### 6. 统计告警
 GET http://localhost:8081/api/alerts/stats
 
-### 7. H2数据库控制台（浏览器打开）
-# http://localhost:8081/h2-console
-# JDBC URL: jdbc:h2:mem:alertdb
-# User: sa
-# Password: (空)
+### ===========================================
+### 效果评估接口（第4周新增）
+### ===========================================
+
+### 7. 生成效果评估报告（延迟、成本、准确率、分布）
+GET http://localhost:8081/api/evaluation/report
+
+### 8. 人工标注告警正确性
+POST http://localhost:8081/api/evaluation/annotate
+Content-Type: application/json
+
+{"alert_id": 1, "correct": true, "correct_severity": "high"}
+
+### 9. 人工标注告警为错误
+POST http://localhost:8081/api/evaluation/annotate
+Content-Type: application/json
+
+{"alert_id": 2, "correct": false, "correct_severity": "medium"}
+
+### ===========================================
+### H2数据库控制台（浏览器打开）
+### http://localhost:8081/h2-console
+### JDBC URL: jdbc:h2:mem:alertdb
+### User: sa
+### Password: (空)
+### ===========================================

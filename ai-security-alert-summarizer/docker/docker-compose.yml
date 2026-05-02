@@ -53,5 +53,5 @@ services:
       - "8081:8081"
     environment:
       KAFKA_SERVERS: kafka:9092
-      LLM_API_KEY: ${LLM_API_KEY:your-api-key-here}
+      LLM_API_KEY: ${LLM_API_KEY:-your-api-key-here}
     restart: unless-stopped
