@@ -23,28 +23,106 @@ Content-Type: application/json
 
 {"text": "今天天气真好"}
 
-### 5. 初始化示例数据（10条安全知识）
+### ===========================================
+### 初始化示例数据
+### ===========================================
+
+### 5. 初始化示例数据（10条安全知识，同时初始化向量库和BM25索引）
 POST http://localhost:8082/api/vector/init-sample
 
-### 6. 相似度搜索（语义搜索）
+### ===========================================
+### 向量相似度搜索（语义搜索）
+### ===========================================
+
+### 6. 向量搜索：SQL注入防护（语义搜索）
 POST http://localhost:8082/api/vector/search
 Content-Type: application/json
 
 {"query": "怎么防止SQL注入攻击", "limit": 3, "threshold": 0.5}
 
-### 7. 相似度搜索（另一个查询）
+### 7. 向量搜索：Web攻击防护设备
 POST http://localhost:8082/api/vector/search
 Content-Type: application/json
 
 {"query": "Web攻击防护设备", "limit": 3, "threshold": 0.5}
 
-### 8. 相似度搜索（日志相关）
+### 8. 向量搜索：日志分析
 POST http://localhost:8082/api/vector/search
 Content-Type: application/json
 
 {"query": "如何分析安全日志", "limit": 3, "threshold": 0.5}
 
-### 9. 插入一条新知识
+### ===========================================
+### 关键词搜索（BM25精确匹配）
+### ===========================================
+
+### 9. BM25搜索：SQL注入防护（关键词精确匹配）
+POST http://localhost:8082/api/vector/search/bm25
+Content-Type: application/json
+
+{"query": "SQL注入防护", "limit": 3}
+
+### 10. BM25搜索：WAF防火墙
+POST http://localhost:8082/api/vector/search/bm25
+Content-Type: application/json
+
+{"query": "WAF防火墙", "limit": 3}
+
+### 11. BM25搜索：暴力破解
+POST http://localhost:8082/api/vector/search/bm25
+Content-Type: application/json
+
+{"query": "暴力破解攻击", "limit": 3}
+
+### ===========================================
+### 混合搜索（向量 + 关键词）
+### ===========================================
+
+### 12. 混合搜索：SQL注入防护（默认权重：向量0.6 + 关键词0.4）
+POST http://localhost:8082/api/vector/search/hybrid
+Content-Type: application/json
+
+{"query": "SQL注入防护", "limit": 3}
+
+### 13. 混合搜索：调整权重（向量0.4 + 关键词0.6）
+POST http://localhost:8082/api/vector/search/hybrid
+Content-Type: application/json
+
+{"query": "SQL注入防护", "limit": 3, "vector_weight": 0.4, "bm25_weight": 0.6}
+
+### 14. 混合搜索：日志分析
+POST http://localhost:8082/api/vector/search/hybrid
+Content-Type: application/json
+
+{"query": "安全日志分析方法", "limit": 3}
+
+### ===========================================
+### 对比测试：同一个查询，三种搜索方式
+### ===========================================
+
+### 15. 向量搜索：数据库安全
+POST http://localhost:8082/api/vector/search
+Content-Type: application/json
+
+{"query": "数据库安全防护", "limit": 3, "threshold": 0.3}
+
+### 16. BM25搜索：数据库安全
+POST http://localhost:8082/api/vector/search/bm25
+Content-Type: application/json
+
+{"query": "数据库安全防护", "limit": 3}
+
+### 17. 混合搜索：数据库安全
+POST http://localhost:8082/api/vector/search/hybrid
+Content-Type: application/json
+
+{"query": "数据库安全防护", "limit": 3}
+
+### ===========================================
+### 插入新知识
+### ===========================================
+
+### 18. 插入一条新知识（会同时存入向量库和BM25索引）
 POST http://localhost:8082/api/vector/insert
 Content-Type: application/json
 
