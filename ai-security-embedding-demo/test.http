@@ -1,0 +1,51 @@
+### ===========================================
+### Embedding + Qdrant 向量搜索测试
+### ===========================================
+
+### 1. 健康检查
+GET http://localhost:8082/api/vector/health
+
+### 2. 文本转向量（查看Embedding效果）
+POST http://localhost:8082/api/vector/embed
+Content-Type: application/json
+
+{"text": "SQL注入攻击"}
+
+### 3. 对比两个相似文本的向量
+POST http://localhost:8082/api/vector/embed
+Content-Type: application/json
+
+{"text": "SQL Injection Attack"}
+
+### 4. 对比不相关文本的向量
+POST http://localhost:8082/api/vector/embed
+Content-Type: application/json
+
+{"text": "今天天气真好"}
+
+### 5. 初始化示例数据（10条安全知识）
+POST http://localhost:8082/api/vector/init-sample
+
+### 6. 相似度搜索（语义搜索）
+POST http://localhost:8082/api/vector/search
+Content-Type: application/json
+
+{"query": "怎么防止SQL注入攻击", "limit": 3, "threshold": 0.5}
+
+### 7. 相似度搜索（另一个查询）
+POST http://localhost:8082/api/vector/search
+Content-Type: application/json
+
+{"query": "Web攻击防护设备", "limit": 3, "threshold": 0.5}
+
+### 8. 相似度搜索（日志相关）
+POST http://localhost:8082/api/vector/search
+Content-Type: application/json
+
+{"query": "如何分析安全日志", "limit": 3, "threshold": 0.5}
+
+### 9. 插入一条新知识
+POST http://localhost:8082/api/vector/insert
+Content-Type: application/json
+
+{"content": "命令注入攻击防护：禁止将用户输入直接拼接到系统命令中，使用白名单验证。", "source": "安全编码手册"}
