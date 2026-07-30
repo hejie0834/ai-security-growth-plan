@@ -1,129 +1,94 @@
 ### ===========================================
-### Embedding + Qdrant 向量搜索测试
+### Embedding + Qdrant + 文档处理 测试接口
 ### ===========================================
 
 ### 1. 健康检查
 GET http://localhost:8082/api/vector/health
 
-### 2. 文本转向量（查看Embedding效果）
+### ===========================================
+### 文档处理接口（第6周新增）
+### ===========================================
+
+### 2. 一键处理10篇安全知识文档（初始化知识库）
+POST http://localhost:8082/api/document/process-sample
+
+### 3. 查看已处理文档列表
+GET http://localhost:8082/api/document/processed
+
+### 4. 手动处理单个文档（按段落切片）
+POST http://localhost:8082/api/document/process
+Content-Type: application/json
+
+{
+  "doc_id": "doc-test-01",
+  "content": "# 测试文档\n\n## 第一章\n\n这是第一章的内容，用于测试文档切片功能。\n\n## 第二章\n\n这是第二章的内容，包含更多的安全知识。",
+  "source": "测试文档",
+  "strategy": "paragraph"
+}
+
+### 5. 手动处理文档（固定长度切片）
+POST http://localhost:8082/api/document/process
+Content-Type: application/json
+
+{
+  "doc_id": "doc-test-02",
+  "content": "这是一段很长的安全知识文档内容，用于测试固定长度切片策略。SQL注入防护需要使用参数化查询，XSS攻击防护需要对输出进行HTML编码，CSRF攻击防护需要使用Token验证机制。",
+  "source": "测试文档",
+  "strategy": "fixed"
+}
+
+### ===========================================
+### 搜索接口（处理完文档后测试）
+### ===========================================
+
+### 6. 混合搜索：SQL注入防护
+POST http://localhost:8082/api/vector/search/hybrid
+Content-Type: application/json
+
+{"query": "怎么防止SQL注入攻击", "limit": 3}
+
+### 7. 混合搜索：XSS攻击防护
+POST http://localhost:8082/api/vector/search/hybrid
+Content-Type: application/json
+
+{"query": "XSS攻击怎么防护", "limit": 3}
+
+### 8. 混合搜索：WAF规则配置
+POST http://localhost:8082/api/vector/search/hybrid
+Content-Type: application/json
+
+{"query": "WAF怎么配置规则", "limit": 3}
+
+### 9. 混合搜索：暴力破解防护
+POST http://localhost:8082/api/vector/search/hybrid
+Content-Type: application/json
+
+{"query": "登录被暴力破解怎么办", "limit": 3}
+
+### 10. 混合搜索：安全事件响应
+POST http://localhost:8082/api/vector/search/hybrid
+Content-Type: application/json
+
+{"query": "服务器被入侵了怎么处理", "limit": 3}
+
+### 11. BM25关键词搜索：SQL注入
+POST http://localhost:8082/api/vector/search/bm25
+Content-Type: application/json
+
+{"query": "SQL注入 参数化查询", "limit": 3}
+
+### 12. 向量搜索：语义搜索
+POST http://localhost:8082/api/vector/search
+Content-Type: application/json
+
+{"query": "如何分析安全日志", "limit": 3, "threshold": 0.3}
+
+### ===========================================
+### 文本转向量（查看Embedding效果）
+### ===========================================
+
+### 13. 文本转向量
 POST http://localhost:8082/api/vector/embed
 Content-Type: application/json
 
-{"text": "SQL注入攻击"}
-
-### 3. 对比两个相似文本的向量
-POST http://localhost:8082/api/vector/embed
-Content-Type: application/json
-
-{"text": "SQL Injection Attack"}
-
-### 4. 对比不相关文本的向量
-POST http://localhost:8082/api/vector/embed
-Content-Type: application/json
-
-{"text": "今天天气真好"}
-
-### ===========================================
-### 初始化示例数据
-### ===========================================
-
-### 5. 初始化示例数据（10条安全知识，同时初始化向量库和BM25索引）
-POST http://localhost:8082/api/vector/init-sample
-
-### ===========================================
-### 向量相似度搜索（语义搜索）
-### ===========================================
-
-### 6. 向量搜索：SQL注入防护（语义搜索）
-POST http://localhost:8082/api/vector/search
-Content-Type: application/json
-
-{"query": "怎么防止SQL注入攻击", "limit": 3, "threshold": 0.5}
-
-### 7. 向量搜索：Web攻击防护设备
-POST http://localhost:8082/api/vector/search
-Content-Type: application/json
-
-{"query": "Web攻击防护设备", "limit": 3, "threshold": 0.5}
-
-### 8. 向量搜索：日志分析
-POST http://localhost:8082/api/vector/search
-Content-Type: application/json
-
-{"query": "如何分析安全日志", "limit": 3, "threshold": 0.5}
-
-### ===========================================
-### 关键词搜索（BM25精确匹配）
-### ===========================================
-
-### 9. BM25搜索：SQL注入防护（关键词精确匹配）
-POST http://localhost:8082/api/vector/search/bm25
-Content-Type: application/json
-
-{"query": "SQL注入防护", "limit": 3}
-
-### 10. BM25搜索：WAF防火墙
-POST http://localhost:8082/api/vector/search/bm25
-Content-Type: application/json
-
-{"query": "WAF防火墙", "limit": 3}
-
-### 11. BM25搜索：暴力破解
-POST http://localhost:8082/api/vector/search/bm25
-Content-Type: application/json
-
-{"query": "暴力破解攻击", "limit": 3}
-
-### ===========================================
-### 混合搜索（向量 + 关键词）
-### ===========================================
-
-### 12. 混合搜索：SQL注入防护（默认权重：向量0.6 + 关键词0.4）
-POST http://localhost:8082/api/vector/search/hybrid
-Content-Type: application/json
-
-{"query": "SQL注入防护", "limit": 3}
-
-### 13. 混合搜索：调整权重（向量0.4 + 关键词0.6）
-POST http://localhost:8082/api/vector/search/hybrid
-Content-Type: application/json
-
-{"query": "SQL注入防护", "limit": 3, "vector_weight": 0.4, "bm25_weight": 0.6}
-
-### 14. 混合搜索：日志分析
-POST http://localhost:8082/api/vector/search/hybrid
-Content-Type: application/json
-
-{"query": "安全日志分析方法", "limit": 3}
-
-### ===========================================
-### 对比测试：同一个查询，三种搜索方式
-### ===========================================
-
-### 15. 向量搜索：数据库安全
-POST http://localhost:8082/api/vector/search
-Content-Type: application/json
-
-{"query": "数据库安全防护", "limit": 3, "threshold": 0.3}
-
-### 16. BM25搜索：数据库安全
-POST http://localhost:8082/api/vector/search/bm25
-Content-Type: application/json
-
-{"query": "数据库安全防护", "limit": 3}
-
-### 17. 混合搜索：数据库安全
-POST http://localhost:8082/api/vector/search/hybrid
-Content-Type: application/json
-
-{"query": "数据库安全防护", "limit": 3}
-
-### ===========================================
-### 插入新知识
-### ===========================================
-
-### 18. 插入一条新知识（会同时存入向量库和BM25索引）
-POST http://localhost:8082/api/vector/insert
-Content-Type: application/json
-
-{"content": "命令注入攻击防护：禁止将用户输入直接拼接到系统命令中，使用白名单验证。", "source": "安全编码手册"}
+{"text": "SQL注入攻击防护"}
